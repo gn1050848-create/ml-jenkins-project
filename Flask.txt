@@ -1,0 +1,9 @@
+import jenkins
+
+server = jenkins.Jenkins(
+    'http://localhost:8080',
+    username='admin',
+    password='YOUR_API_TOKEN'
+)
+
+job = server.get_job_info('your-job-name')

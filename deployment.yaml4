@@ -1,0 +1,4 @@
+containers:
+- name: ml-app
+  image: ml-app:latest
+  imagePullPolicy: Never
