@@ -1,118 +1,90 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>DEVOPS COMMAND CENTER</title>
+<meta charset="UTF-8">
+<title>CYBER OPS COMMAND CENTER</title>
 
 <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
+*{margin:0;padding:0;box-sizing:border-box}
 
 body{
 font-family:Consolas,monospace;
 color:white;
-
 background:
-linear-gradient(rgba(0,255,255,.03) 1px,transparent 1px),
-linear-gradient(90deg,rgba(0,255,255,.03) 1px,transparent 1px),
-radial-gradient(circle at top,#5b21b6,#05060a 70%);
-
+linear-gradient(rgba(0,255,255,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,255,255,.04) 1px,transparent 1px),
+radial-gradient(circle at top,#7c3aed 0%,#05060a 70%);
 background-size:40px 40px;
 min-height:100vh;
 }
 
 .header{
 text-align:center;
-padding:20px;
+padding:25px;
 }
 
 .title{
-font-size:38px;
-font-weight:bold;
+font-size:42px;
 color:#00f5ff;
-
-text-shadow:
-0 0 10px #00f5ff,
-0 0 20px #00f5ff,
-0 0 40px #00f5ff;
-}
-
-.subtitle{
-color:#00ff95;
-letter-spacing:2px;
-margin-top:8px;
+text-shadow:0 0 20px #00f5ff;
 }
 
 .live{
 display:inline-block;
-margin-top:15px;
-padding:8px 15px;
-background:red;
+margin-top:10px;
+padding:8px 18px;
+background:#ff0033;
 border-radius:20px;
-font-weight:bold;
-animation:pulse 1s infinite;
+animation:blink 1s infinite;
 }
 
-.clock{
-margin-top:15px;
-font-size:20px;
-color:#ffd700;
-}
-
-@keyframes pulse{
-0%{opacity:1}
+@keyframes blink{
 50%{opacity:.4}
-100%{opacity:1}
+}
+
+#clock{
+margin-top:15px;
+font-size:22px;
+color:#ffd700;
 }
 
 .stats{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+grid-template-columns:repeat(4,1fr);
 gap:15px;
 padding:20px;
 }
 
 .stat{
-background:rgba(255,255,255,.05);
-backdrop-filter:blur(10px);
-border:1px solid rgba(0,245,255,.3);
+background:rgba(10,15,30,.85);
+border:1px solid #00f5ff55;
 border-radius:15px;
 padding:20px;
 text-align:center;
-
-box-shadow:
-0 0 15px rgba(0,245,255,.2);
+box-shadow:0 0 20px #00f5ff33;
 }
 
 .stat h2{
-font-size:32px;
+font-size:35px;
 color:#00f5ff;
 }
 
 .grid{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(400px,1fr));
+grid-template-columns:1fr 1fr;
 gap:20px;
 padding:20px;
 }
 
 .card{
-background:rgba(15,20,35,.9);
-backdrop-filter:blur(10px);
-
+background:rgba(10,15,30,.85);
+border:1px solid #00f5ff55;
 border-radius:15px;
 padding:20px;
-
-border:1px solid rgba(0,245,255,.3);
-
-box-shadow:
-0 0 15px rgba(0,245,255,.2);
+box-shadow:0 0 20px #00f5ff33;
 }
 
 .card h3{
@@ -122,28 +94,18 @@ margin-bottom:15px;
 
 .logBox{
 height:300px;
-overflow-y:auto;
+overflow:auto;
 background:black;
 padding:10px;
 border-radius:10px;
-border:1px solid #00ff95;
-}
-
-.log{
 color:#00ff95;
-margin-bottom:5px;
 }
 
 .pod{
 padding:10px;
 margin-bottom:8px;
-background:rgba(255,255,255,.05);
+background:#111827;
 border-radius:8px;
-}
-
-.health{
-font-size:20px;
-color:#00ff95;
 }
 
 canvas{
@@ -151,109 +113,57 @@ background:#0d1117;
 border-radius:10px;
 padding:10px;
 }
-
 </style>
 </head>
 
 <body>
 
 <div class="header">
-
-<div class="title">
-⚡ DEVOPS COMMAND CENTER ⚡
-</div>
-
-<div class="subtitle">
-ZERO-DOWNTIME CI/CD PIPELINE WITH REAL-TIME MONITORING
-</div>
-
-<div class="live">
-🔴 LIVE
-</div>
-
-<div class="clock" id="clock"></div>
-
+<div class="title">⚡ CYBER OPS COMMAND CENTER ⚡</div>
+<div class="live">🔴 LIVE</div>
+<div id="clock"></div>
 </div>
 
 <div class="stats">
-
-<div class="stat">
-CPU
-<h2 id="cpuText">0%</h2>
-</div>
-
-<div class="stat">
-RAM
-<h2 id="ramText">0%</h2>
-</div>
-
-<div class="stat">
-DISK
-<h2 id="diskText">0%</h2>
-</div>
-
-<div class="stat">
-PODS
-<h2 id="podCount">0</h2>
-</div>
-
+<div class="stat">CPU<h2 id="cpuText">0%</h2></div>
+<div class="stat">RAM<h2 id="ramText">0%</h2></div>
+<div class="stat">DISK<h2 id="diskText">0%</h2></div>
+<div class="stat">PODS<h2 id="podCount">0</h2></div>
 </div>
 
 <div class="grid">
 
 <div class="card">
-<h3>📈 LIVE CPU GRAPH</h3>
+<h3>📈 CPU MONITOR</h3>
 <canvas id="cpuChart"></canvas>
 </div>
 
 <div class="card">
-<h3>☸ KUBERNETES CLUSTER</h3>
-
-<div class="health">
-🟢 CLUSTER HEALTHY
-</div>
-
-<br>
-
-<div id="podList">
-Loading Pods...
-</div>
-
+<h3>☸ KUBERNETES PODS</h3>
+<div id="podList"></div>
 </div>
 
 <div class="card">
-<h3>🔥 LIVE SYSTEM LOGS</h3>
-
+<h3>🔥 LIVE LOGS</h3>
 <div class="logBox" id="logs"></div>
-
 </div>
 
 <div class="card">
-<h3>🛰 SYSTEM STATUS</h3>
-
-<p>Backend Connected</p>
-<br>
-
-<p id="lastUpdate">
-Waiting...
-</p>
-
+<h3>🟢 CLUSTER STATUS</h3>
+<div id="status">HEALTHY</div>
+<div id="lastUpdate"></div>
 </div>
 
 </div>
 
 <script>
-
 setInterval(()=>{
-document.getElementById("clock").innerHTML=
-new Date().toLocaleTimeString();
+clock.innerHTML=new Date().toLocaleTimeString();
 },1000);
 
 const socket=io("http://127.0.0.1:5000");
 
-const ctx=document.getElementById("cpuChart");
-
-const cpuChart=new Chart(ctx,{
+const chart=new Chart(document.getElementById("cpuChart"),{
 type:"line",
 data:{
 labels:[],
@@ -262,87 +172,45 @@ label:"CPU %",
 data:[],
 borderColor:"#00f5ff",
 backgroundColor:"rgba(0,245,255,.2)",
-fill:true,
-tension:.4
+fill:true
 }]
 },
-options:{
-responsive:true,
-scales:{
-y:{
-min:0,
-max:100
-}
-}
-}
+options:{scales:{y:{min:0,max:100}}}
 });
 
-socket.on("metrics",(data)=>{
-
-cpuText.innerHTML=data.cpu+"%";
-ramText.innerHTML=data.ram+"%";
-diskText.innerHTML=data.disk+"%";
+socket.on("metrics",(d)=>{
+cpuText.innerHTML=d.cpu+"%";
+ramText.innerHTML=d.ram+"%";
+diskText.innerHTML=d.disk+"%";
 
 lastUpdate.innerHTML=
-"Last Update: "+
-new Date().toLocaleTimeString();
+"Updated: "+new Date().toLocaleTimeString();
 
-cpuChart.data.labels.push(
-new Date().toLocaleTimeString()
-);
+chart.data.labels.push("");
+chart.data.datasets[0].data.push(d.cpu);
 
-cpuChart.data.datasets[0].data.push(
-data.cpu
-);
-
-if(cpuChart.data.labels.length>20){
-cpuChart.data.labels.shift();
-cpuChart.data.datasets[0].data.shift();
+if(chart.data.labels.length>20){
+chart.data.labels.shift();
+chart.data.datasets[0].data.shift();
 }
 
-cpuChart.update();
-
+chart.update();
 });
 
-socket.on("logs",(data)=>{
-
-logs.innerHTML+=
-"<div class='log'>["+new Date().toLocaleTimeString()+"] "+data+"</div>";
-
+socket.on("logs",(d)=>{
+logs.innerHTML += "<div>["+new Date().toLocaleTimeString()+"] "+d+"</div>";
 logs.scrollTop=logs.scrollHeight;
-
 });
 
-socket.on("pods",(data)=>{
-
-podCount.innerHTML=data.length;
+socket.on("pods",(pods)=>{
+podCount.innerHTML=pods.length;
 
 let html="";
-
-data.forEach((pod)=>{
-
-let icon="🟢";
-
-if(pod.status==="Pending")
-icon="🟡";
-
-if(pod.status==="Failed")
-icon="🔴";
-
-html+=`
-<div class="pod">
-${icon} ${pod.name}
-<br>
-<small>${pod.status}</small>
-</div>
-`;
-
+pods.forEach(p=>{
+html+=`<div class="pod">🟢 ${p.name}<br>${p.status}</div>`;
 });
-
 podList.innerHTML=html;
-
 });
-
 </script>
 
 </body>
